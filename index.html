@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iSKI IG Stories 數據分析報告</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0f0f0f;
+  --paper: #f5f2eb;
+  --accent: #1a4fd6;
+  --accent2: #e84040;
+  --warm: #c8994a;
+  --muted: #7a7469;
+  --line: #d6d0c4;
+  --card: #ffffff;
+  --neg: #d63a1a;
+  --pos: #1a7a42;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'DM Sans', 'Noto Serif TC', sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* ── HEADER ── */
+.report-header {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 64px 60px 48px;
+  position: relative;
+  overflow: hidden;
+}
+.report-header::before {
+  content: '';
+  position: absolute;
+  top: -80px; right: -80px;
+  width: 400px; height: 400px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.12;
+}
+.report-header::after {
+  content: 'STORIES';
+  position: absolute;
+  bottom: -20px; right: 40px;
+  font-family: 'DM Serif Display', serif;
+  font-size: 140px;
+  color: rgba(255,255,255,0.04);
+  letter-spacing: -4px;
+  pointer-events: none;
+}
+.report-meta {
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--warm);
+  margin-bottom: 16px;
+}
+.report-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 42px;
+  line-height: 1.15;
+  margin-bottom: 8px;
+}
+.report-subtitle {
+  color: rgba(245,242,235,0.55);
+  font-size: 14px;
+  font-weight: 300;
+}
+.report-period {
+  margin-top: 32px;
+  display: flex;
+  gap: 40px;
+  border-top: 1px solid rgba(255,255,255,0.12);
+  padding-top: 24px;
+}
+.period-item label {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: block;
+  margin-bottom: 4px;
+}
+.period-item span {
+  font-size: 14px;
+  color: var(--paper);
+  font-weight: 500;
+}
+
+/* ── LAYOUT ── */
+.container { max-width: 960px; margin: 0 auto; padding: 0 40px; }
+section { padding: 56px 0 40px; border-bottom: 1px solid var(--line); }
+section:last-child { border-bottom: none; }
+
+.section-label {
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--warm);
+  margin-bottom: 8px;
+}
+.section-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 28px;
+  margin-bottom: 32px;
+  line-height: 1.2;
+}
+
+/* ── KPI GRID ── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  margin-bottom: 40px;
+}
+.kpi-card {
+  background: var(--card);
+  padding: 28px 24px;
+  position: relative;
+}
+.kpi-card.accent { background: var(--accent); color: white; }
+.kpi-card.accent .kpi-label { color: rgba(255,255,255,0.65); }
+.kpi-card.dark { background: var(--ink); color: white; }
+.kpi-card.dark .kpi-label { color: rgba(255,255,255,0.5); }
+.kpi-label {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.kpi-value {
+  font-family: 'DM Serif Display', serif;
+  font-size: 38px;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.kpi-sub {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 300;
+}
+.kpi-card.accent .kpi-sub,
+.kpi-card.dark .kpi-sub { color: rgba(255,255,255,0.5); }
+
+/* ── MONTHLY TABLE ── */
+.month-table-wrap { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+thead tr {
+  border-bottom: 2px solid var(--ink);
+}
+thead th {
+  text-align: right;
+  padding: 10px 16px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 500;
+}
+thead th:first-child { text-align: left; }
+tbody tr {
+  border-bottom: 1px solid var(--line);
+  transition: background 0.15s;
+}
+tbody tr:hover { background: rgba(255,255,255,0.6); }
+tbody td {
+  padding: 14px 16px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+tbody td:first-child {
+  text-align: left;
+  font-weight: 600;
+  font-family: 'DM Serif Display', serif;
+  font-size: 15px;
+}
+.tag-pos { color: var(--pos); font-size: 11px; font-weight: 600; }
+.tag-neg { color: var(--neg); font-size: 11px; font-weight: 600; }
+.highlight-row { background: rgba(26,79,214,0.05); }
+
+/* ── BAR CHART ── */
+.bar-section { margin: 32px 0; }
+.bar-row { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+.bar-label { width: 80px; font-size: 12px; color: var(--muted); text-align: right; flex-shrink: 0; }
+.bar-track { flex: 1; height: 28px; background: rgba(0,0,0,0.06); position: relative; border-radius: 2px; overflow: hidden; }
+.bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  padding-left: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: white;
+  transition: width 1s ease;
+}
+.bar-fill.accent { background: var(--accent); }
+.bar-fill.accent2 { background: var(--accent2); }
+.bar-fill.warm { background: var(--warm); }
+.bar-fill.dark { background: var(--ink); }
+.bar-fill.muted { background: var(--muted); }
+.bar-meta { width: 90px; font-size: 12px; color: var(--muted); flex-shrink: 0; }
+
+/* ── INSIGHT CARDS ── */
+.insight-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.insight-card {
+  background: var(--card);
+  padding: 28px 28px 24px;
+  border-left: 3px solid var(--accent);
+  position: relative;
+}
+.insight-card.warn { border-left-color: var(--accent2); }
+.insight-card.gold { border-left-color: var(--warm); }
+.insight-card.dark-card { background: var(--ink); color: var(--paper); border-left-color: var(--warm); }
+.insight-card.dark-card .insight-body { color: rgba(245,242,235,0.75); }
+.insight-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 48px;
+  line-height: 1;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.insight-card.warn .insight-num { color: var(--accent2); }
+.insight-card.gold .insight-num { color: var(--warm); }
+.insight-card.dark-card .insight-num { color: var(--warm); }
+.insight-headline {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+.insight-body {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+/* ── TOP STORIES ── */
+.story-list { display: flex; flex-direction: column; gap: 12px; }
+.story-item {
+  background: var(--card);
+  padding: 20px 24px;
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  gap: 16px;
+  align-items: center;
+}
+.story-rank {
+  font-family: 'DM Serif Display', serif;
+  font-size: 32px;
+  color: var(--line);
+  line-height: 1;
+}
+.story-desc {
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.story-date { font-size: 11px; color: var(--muted); }
+.story-stat {
+  text-align: right;
+}
+.story-views {
+  font-family: 'DM Serif Display', serif;
+  font-size: 24px;
+  line-height: 1;
+}
+.story-reach { font-size: 11px; color: var(--muted); }
+
+/* ── LINK CLICK TABLE ── */
+.click-table-wrap { margin: 16px 0; }
+.click-row {
+  display: grid;
+  grid-template-columns: 1fr 80px 80px 80px;
+  gap: 12px;
+  padding: 14px 20px;
+  background: var(--card);
+  margin-bottom: 4px;
+  align-items: center;
+  font-size: 13px;
+}
+.click-row.head {
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 500;
+  padding: 10px 20px;
+}
+.click-row .desc { font-weight: 500; }
+.click-row .num { text-align: right; font-variant-numeric: tabular-nums; }
+.ctr-pill {
+  display: inline-block;
+  background: var(--accent);
+  color: white;
+  border-radius: 20px;
+  padding: 2px 10px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* ── NOTICE BOX ── */
+.notice {
+  background: rgba(200,153,74,0.1);
+  border: 1px solid var(--warm);
+  padding: 20px 24px;
+  margin: 24px 0;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.notice strong { color: var(--warm); }
+
+/* ── RECOMMENDATION ── */
+.rec-list { display: flex; flex-direction: column; gap: 16px; margin-top: 8px; }
+.rec-item {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  gap: 16px;
+  align-items: start;
+  background: var(--card);
+  padding: 20px 24px;
+}
+.rec-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 28px;
+  color: var(--accent);
+  line-height: 1;
+  padding-top: 2px;
+}
+.rec-title { font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+.rec-body { font-size: 13px; color: var(--muted); line-height: 1.65; }
+
+/* ── FOOTER ── */
+.report-footer {
+  background: var(--ink);
+  color: rgba(245,242,235,0.4);
+  padding: 32px 60px;
+  font-size: 11px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* ── DIVIDER ── */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 32px 0;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.divider::before, .divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+@media (max-width: 680px) {
+  .report-header { padding: 40px 24px 32px; }
+  .container { padding: 0 24px; }
+  .kpi-grid { grid-template-columns: 1fr 1fr; }
+  .insight-grid { grid-template-columns: 1fr; }
+  .report-footer { flex-direction: column; gap: 8px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="report-header">
+  <div class="report-meta">iSKI @iskiclub · Instagram Stories 數據報告</div>
+  <h1 class="report-title">限時動態成效分析</h1>
+  <div class="report-subtitle">以行銷操盤視角解讀數字背後的訊號與機會</div>
+  <div class="report-period">
+    <div class="period-item">
+      <label>報告區間</label>
+      <span>2025.12.31 — 2026.04.29</span>
+    </div>
+    <div class="period-item">
+      <label>總則數</label>
+      <span>96 則</span>
+    </div>
+    <div class="period-item">
+      <label>資料來源</label>
+      <span>Meta Business Suite 後台</span>
+    </div>
+    <div class="period-item">
+      <label>製作</label>
+      <span>行銷部門</span>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 1: OVERVIEW KPIs -->
+<div class="container">
+<section>
+  <div class="section-label">01 · 全期總覽</div>
+  <h2 class="section-title">四個月，十萬次曝光</h2>
+
+  <div class="kpi-grid">
+    <div class="kpi-card accent">
+      <div class="kpi-label">總瀏覽次數</div>
+      <div class="kpi-value">100,520</div>
+      <div class="kpi-sub">96 則 Stories 累計</div>
+    </div>
+    <div class="kpi-card dark">
+      <div class="kpi-label">總觸及人數</div>
+      <div class="kpi-value">76,623</div>
+      <div class="kpi-sub">平均觸及率 76.2%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">平均每則瀏覽</div>
+      <div class="kpi-value">1,047</div>
+      <div class="kpi-sub">最高單則 2,146</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">全期互動率</div>
+      <div class="kpi-value">0.61%</div>
+      <div class="kpi-sub">按讚＋分享＋回覆 / 觸及</div>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">總連結點擊</div>
+      <div class="kpi-value">278</div>
+      <div class="kpi-sub">最高單則 28 次（2/10）</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">總按讚數</div>
+      <div class="kpi-value">402</div>
+      <div class="kpi-sub">平均每則 4.2 個</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">總貼圖點按</div>
+      <div class="kpi-value">4,056</div>
+      <div class="kpi-sub">互動貼圖吸引力高</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">新增追蹤</div>
+      <div class="kpi-value">8</div>
+      <div class="kpi-sub">Stories 轉換追蹤效益低</div>
+    </div>
+  </div>
+
+  <div class="notice">
+    <strong>數據說明：</strong>「導覽」欄位（74,952 次）因為混合了「前進、後退、跳離、跳至下一帳號」四種行為，正負訊號無法區分，本報告不採用此指標做結論。
+  </div>
+</section>
+
+<!-- SECTION 2: MONTHLY BREAKDOWN -->
+<section>
+  <div class="section-label">02 · 月度趨勢</div>
+  <h2 class="section-title">量與質的拉鋸</h2>
+
+  <div class="month-table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>月份</th>
+          <th>則數</th>
+          <th>總瀏覽</th>
+          <th>平均瀏覽／則</th>
+          <th>總觸及</th>
+          <th>連結點擊</th>
+          <th>互動率</th>
+          <th>MoM（平均瀏覽）</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>2025.12</td>
+          <td>3</td>
+          <td>4,217</td>
+          <td>1,406</td>
+          <td>3,016</td>
+          <td>9</td>
+          <td>0.33%</td>
+          <td><span style="color:var(--muted);font-size:12px">— 基期</span></td>
+        </tr>
+        <tr>
+          <td>2026.01</td>
+          <td>20</td>
+          <td>27,335</td>
+          <td>1,367</td>
+          <td>20,300</td>
+          <td>55</td>
+          <td>0.49%</td>
+          <td><span class="tag-neg">−2.8%</span></td>
+        </tr>
+        <tr class="highlight-row">
+          <td>2026.02</td>
+          <td>17</td>
+          <td>17,282</td>
+          <td>1,017</td>
+          <td>13,550</td>
+          <td><strong>101</strong></td>
+          <td>0.61%</td>
+          <td><span class="tag-neg">−25.6%</span></td>
+        </tr>
+        <tr>
+          <td>2026.03</td>
+          <td>45</td>
+          <td>38,542</td>
+          <td>856</td>
+          <td>29,655</td>
+          <td>58</td>
+          <td><strong>0.74%</strong></td>
+          <td><span class="tag-neg">−15.8%</span></td>
+        </tr>
+        <tr>
+          <td>2026.04</td>
+          <td>11</td>
+          <td>13,144</td>
+          <td><strong>1,195</strong></td>
+          <td>10,102</td>
+          <td>55</td>
+          <td>0.54%</td>
+          <td><span class="tag-pos">+39.6%</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="divider">月度瀏覽分布</div>
+
+  <div class="bar-section">
+    <div class="bar-row">
+      <div class="bar-label">2025.12</div>
+      <div class="bar-track">
+        <div class="bar-fill muted" style="width:10.9%">4,217</div>
+      </div>
+      <div class="bar-meta">3 則</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">2026.01</div>
+      <div class="bar-track">
+        <div class="bar-fill accent" style="width:71%">27,335</div>
+      </div>
+      <div class="bar-meta">20 則</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">2026.02</div>
+      <div class="bar-track">
+        <div class="bar-fill warm" style="width:44.9%">17,282</div>
+      </div>
+      <div class="bar-meta">17 則</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">2026.03</div>
+      <div class="bar-track">
+        <div class="bar-fill dark" style="width:100%">38,542</div>
+      </div>
+      <div class="bar-meta">45 則</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">2026.04</div>
+      <div class="bar-track">
+        <div class="bar-fill accent2" style="width:34.1%">13,144</div>
+      </div>
+      <div class="bar-meta">11 則</div>
+    </div>
+  </div>
+
+  <div class="notice">
+    <strong>重要解讀：</strong>總瀏覽數的高低主要反映<strong>發文則數</strong>，而非單則內容品質。3月以 45 則創下最高總量，但平均單則瀏覽（856）反而是全期最低。排除則數影響後，12月（1,406）與1月（1,367）的每則平均瀏覽最高，顯示當時的內容品質或觀眾黏著度更佳。
+  </div>
+</section>
+
+<!-- SECTION 3: INSIGHTS -->
+<section>
+  <div class="section-label">03 · 核心洞察</div>
+  <h2 class="section-title">四個值得關注的訊號</h2>
+
+  <div class="insight-grid">
+    <div class="insight-card warn">
+      <div class="insight-num">↓41%</div>
+      <div class="insight-headline">發文量愈多，每則表現愈差——稀釋效應明顯</div>
+      <div class="insight-body">
+        3月發文達 45 則，較 2月（17 則）增加 165%，但單則平均瀏覽從 1,017 下滑至 856，降幅 15.8%。2月的 17 則卻獲得本期第二高的單則平均（1,017）。<br><br>
+        訊號很清楚：IG 演算法在受眾疲乏前能消化的 Stories 數量有上限，衝量的邊際效益是遞減的。
+      </div>
+    </div>
+
+    <div class="insight-card">
+      <div class="insight-num">101</div>
+      <div class="insight-headline">2月是全期轉換意圖最強的月份，不是觸及最高的月份</div>
+      <div class="insight-body">
+        2月的連結點擊（101 次）是 1月（55 次）的近兩倍，也是全期最高——即便 2月的總瀏覽與觸及都比 1月低。最高單則點擊出現在 2/10「淡季方案倒數」（28 次點擊，CTR 3.2%）。<br><br>
+        有限時感與促購訊息的 Stories，能在總流量較低時仍拉出明顯轉換。曝光數不等於意圖強度。
+      </div>
+    </div>
+
+    <div class="insight-card gold">
+      <div class="insight-num">+39.6%</div>
+      <div class="insight-headline">4月：減量後，每則平均瀏覽回升至 1,195，是3月的1.4倍</div>
+      <div class="insight-body">
+        4月僅發 11 則，總量雖低，但平均單則瀏覽（1,195）顯著反彈，MoM +39.6%，是近五個月中最佳的恢復表現。<br><br>
+        這個數字支持「週期性停更讓演算法重新給量」的假設，或者受眾在更低頻率下重新提升了開啟意願。可做為下一季發文頻率策略的依據。
+      </div>
+    </div>
+
+    <div class="insight-card dark-card">
+      <div class="insight-num">0.74%</div>
+      <div class="insight-headline">互動率的高點在 3月，但背後是則數堆量，不是單則突破</div>
+      <div class="insight-body">
+        3月互動率 0.74% 是全期最高，但因為分母（觸及人數）也因高發文量而膨脹，實際意義有限。真正有意思的是 2月：觸及人數最低，互動率卻達到 0.61%，代表當月觸及到的用戶，質量相對較高。<br><br>
+        追蹤轉換全期僅 8 人，確認 Stories 目前的角色是品牌保溫與引流，而非直接獲取新粉絲。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 4: TOP STORIES -->
+<section>
+  <div class="section-label">04 · 內容表現</div>
+  <h2 class="section-title">瀏覽量 Top 5</h2>
+
+  <div class="story-list">
+    <div class="story-item">
+      <div class="story-rank">1</div>
+      <div>
+        <div class="story-desc">新年快樂　馬上飛來滑雪</div>
+        <div class="story-date">2026.02.17 · 00:50</div>
+      </div>
+      <div class="story-stat">
+        <div class="story-views">2,146</div>
+        <div class="story-reach">觸及 1,617</div>
+      </div>
+    </div>
+    <div class="story-item">
+      <div class="story-rank">2</div>
+      <div>
+        <div class="story-desc">（無文字說明，內容待確認）</div>
+        <div class="story-date">2026.01.05 · 02:21</div>
+      </div>
+      <div class="story-stat">
+        <div class="story-views">2,043</div>
+        <div class="story-reach">觸及 1,398</div>
+      </div>
+    </div>
+    <div class="story-item">
+      <div class="story-rank">3</div>
+      <div>
+        <div class="story-desc">教練們的熱血訓練 🎿🏂</div>
+        <div class="story-date">2026.01.03 · 22:43</div>
+      </div>
+      <div class="story-stat">
+        <div class="story-views">2,014</div>
+        <div class="story-reach">觸及 1,301</div>
+      </div>
+    </div>
+    <div class="story-item">
+      <div class="story-rank">4</div>
+      <div>
+        <div class="story-desc">整季在台灣的教練辛苦了　季末聯合訓練開始！</div>
+        <div class="story-date">2026.03.06 · 00:20</div>
+      </div>
+      <div class="story-stat">
+        <div class="story-views">1,996</div>
+        <div class="story-reach">觸及 1,400</div>
+      </div>
+    </div>
+    <div class="story-item">
+      <div class="story-rank">5</div>
+      <div>
+        <div class="story-desc">雙板四級訓　八海山眺望石打丸山　找到了嗎？</div>
+        <div class="story-date">2026.01.17 · 21:08</div>
+      </div>
+      <div class="story-stat">
+        <div class="story-views">1,807</div>
+        <div class="story-reach">觸及 1,362</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider">連結點擊 Top 5（轉換意圖最高）</div>
+
+  <div class="click-table-wrap">
+    <div class="click-row head">
+      <div>說明 / 日期</div>
+      <div class="num">點擊次數</div>
+      <div class="num">瀏覽次數</div>
+      <div class="num">CTR</div>
+    </div>
+    <div class="click-row">
+      <div class="desc">最後一波優惠倒數！機上課程淡季方案<br><span style="font-size:11px;color:var(--muted)">2026.02.10</span></div>
+      <div class="num"><strong>28</strong></div>
+      <div class="num">872</div>
+      <div class="num"><span class="ctr-pill">3.2%</span></div>
+    </div>
+    <div class="click-row">
+      <div class="desc">開放報名啦 /<br><span style="font-size:11px;color:var(--muted)">2026.04.13</span></div>
+      <div class="num"><strong>27</strong></div>
+      <div class="num">762</div>
+      <div class="num"><span class="ctr-pill">3.5%</span></div>
+    </div>
+    <div class="click-row">
+      <div class="desc">嗨 我會滑雪瞜<br><span style="font-size:11px;color:var(--muted)">2026.01.14</span></div>
+      <div class="num">22</div>
+      <div class="num">1,666</div>
+      <div class="num"><span class="ctr-pill" style="background:var(--muted)">1.3%</span></div>
+    </div>
+    <div class="click-row">
+      <div class="desc">單雙板皆有<br><span style="font-size:11px;color:var(--muted)">2026.03.02</span></div>
+      <div class="num">21</div>
+      <div class="num">816</div>
+      <div class="num"><span class="ctr-pill">2.6%</span></div>
+    </div>
+    <div class="click-row">
+      <div class="desc">室內滑雪＋衝浪滑板 夏令營最新消息<br><span style="font-size:11px;color:var(--muted)">2026.04.27</span></div>
+      <div class="num">19</div>
+      <div class="num">1,263</div>
+      <div class="num"><span class="ctr-pill" style="background:var(--muted)">1.5%</span></div>
+    </div>
+  </div>
+
+  <div class="notice">
+    <strong>觀察：</strong>CTR 最高的兩則（3.5% 和 3.2%）都有<strong>限時感</strong>（倒數、開放報名）和<strong>具體行動指引</strong>，瀏覽量並不是最高，但點擊意願最強。反觀瀏覽量最高的 Top 5，連結點擊幾乎都是零——高觸及內容不等於高行動意圖。
+  </div>
+</section>
+
+<!-- SECTION 5: DATA QUALITY -->
+<section>
+  <div class="section-label">05 · 數據品質</div>
+  <h2 class="section-title">現在看不清楚的，是下一季的機會</h2>
+
+  <div class="insight-grid">
+    <div class="insight-card warn" style="grid-column: 1 / -1;">
+      <div class="insight-headline">96 則中有大量貼文無說明文字，導致內容歸因困難</div>
+      <div class="insight-body" style="margin-top:8px;">
+        Meta 後台只能擷取 IG 文字工具打的說明文字，燒在畫面上的文字、投票貼圖的問題內容、互動貼圖的選項，一律無法識別。這使得本報告無法做到「哪類主題（教練訓練 vs 產品促購 vs 日本行程）的 Stories 表現最好」這個層次的分析。<br><br>
+        <strong>建議行動：</strong>未來每則 Stories 無論內容形式，都應在 IG 的文字工具（非燒在畫面上）加上<strong>至少一行描述性標記</strong>，例如「#教練訓練 1月」「#淡季促購 機上課」。這不是為了給觀眾看，而是讓後台數據可以事後追蹤。哪怕只是一行，三個月後回頭看，你就能知道哪類內容值得加碼。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 6: RECOMMENDATIONS -->
+<section>
+  <div class="section-label">06 · 下一步行動</div>
+  <h2 class="section-title">三個具體建議</h2>
+
+  <div class="rec-list">
+    <div class="rec-item">
+      <div class="rec-num">1</div>
+      <div>
+        <div class="rec-title">每月發文量控制在 15–20 則，不以衝量為目標</div>
+        <div class="rec-body">3月的 45 則實驗已給出答案：單則平均瀏覽是全期最低（856 次）。4月縮回 11 則後，每則平均立刻反彈至 1,195（+39.6%）。建議將月度 KPI 從「則數」改為「單則平均瀏覽」，目標設定 1,100 次以上，以品質管控取代量的競賽。</div>
+      </div>
+    </div>
+    <div class="rec-item">
+      <div class="rec-num">2</div>
+      <div>
+        <div class="rec-title">促購型 Stories 必須搭配限時感 ＋ 明確行動指引</div>
+        <div class="rec-body">CTR 最高的兩則都有「倒數」或「開放報名」的限時框架，點擊率 3.2–3.5%，遠高於一般品牌內容（通常低於 1%）。建議每次優惠或課程開放時，固定配置一則含連結的 Stories，說明文字主打截止時間，而非產品功能描述。</div>
+      </div>
+    </div>
+    <div class="rec-item">
+      <div class="rec-num">3</div>
+      <div>
+        <div class="rec-title">建立內容標記習慣，讓下一季的數據可以被分析</div>
+        <div class="rec-body">目前無法回答「哪種內容類型的 Stories 最有效」，因為大量貼文沒有可識別的說明文字。建議從現在開始，每則 Stories 用 IG 文字工具加上一行簡短標記，格式建議：「主題｜月份」（例：教練訓練｜May）。三個月後，這份數據的可用性會大幅提升。</div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- FOOTER -->
+<div class="report-footer">
+  <span>iSKI 行銷部門 · 2026</span>
+  <span>數據區間 2025.12.31 — 2026.04.29 · 共 96 則 Stories</span>
+  <span>資料來源：Meta Business Suite 後台匯出</span>
+</div>
+
+</body>
+</html>
